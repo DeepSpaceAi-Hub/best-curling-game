@@ -6,7 +6,49 @@ import { SHEET, PHYSICS, TEAMS, clamp, speedForDistance } from "./config.js";
 import { makeStone, launchStone, stepPhysics, anyMoving, settleStones } from "./physics.js";
 import { scoreEnd, currentShot, isProtectedGuard, nextHammer, otherTeam } from "./rules.js";
 import { planAiShot, aiLaunch } from "./ai.js";
-import { drawSheet, drawTrails, drawStone, drawAim, drawBroom } from "./render.js";
+import { drawSheet, drawTrails, drawStone, drawAim, drawBroom, drawSpeedBadge } from "./render.js";
+
+// ---- Sound: tiny WebAudio synth, no audio files or network. -------------
+// Created lazily on the first user gesture (browser autoplay policy).
+let audioCtx = null;
+let audioUnlocked = false; // set on first pointer/key gesture
+function ensureAudio() {
+  if (!audioUnlocked) return null; // stay silent (and warning-free) pre-gesture
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; }
+  }
+  if (audioCtx?.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type = "sine", gain = 0.12, delay = 0) {
+  const ac = ensureAudio(); if (!ac) return;
+  const t = ac.currentTime + delay;
+  const osc = ac.createOscillator(), g = ac.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g).connect(ac.destination);
+  osc.start(t); osc.stop(t + dur);
+}
+function noiseBurst(dur, gain = 0.08, freq = 900) {
+  const ac = ensureAudio(); if (!ac) return;
+  const len = Math.floor(ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const filter = ac.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = freq;
+  const g = ac.createGain(); g.gain.value = gain;
+  src.connect(filter).connect(g).connect(ac.destination);
+  src.start();
+}
+const sfx = {
+  launch: () => noiseBurst(0.35, 0.05, 500),              // stone leaving the hack
+  clack: () => { noiseBurst(0.07, 0.16, 2400); tone(190, 0.09, "triangle", 0.1); },
+  score: () => { tone(660, 0.16); tone(880, 0.22, "sine", 0.12, 0.13); },
+  blank: () => tone(330, 0.2, "sine", 0.08),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, "sine", 0.12, i * 0.16)),
+};
 
 const canvas = document.getElementById("rink");
 const ctx = canvas.getContext("2d");
@@ -57,6 +99,7 @@ function throwStone(team, angle, power, spin) {
     .filter((s) => isProtectedGuard(s, totalThrown(), team))
     .map((s) => ({ stone: s, x: s.x, y: s.y }));
   launchStone(stone, angle, power, spin);
+  sfx.launch();
   game.stones.push(stone);
   game.thrown[team]++;
   game.activeStone = stone;
@@ -121,12 +164,14 @@ function finishEnd() {
     ? `第 ${game.end} 局：${TEAMS[result.winner].name} 得 ${result.points} 分`
     : `第 ${game.end} 局：空局，后手不变`;
   banner(text);
+  if (result.winner === "you") sfx.score(); else if (!result.winner) sfx.blank();
   setStatus(text + (game.end >= game.totalEnds ? "" : "，点击冰面进入下一局"));
   refreshPanels();
   if (game.end >= game.totalEnds) {
     game.phase = "matchOver";
     const winner = game.score.you === game.score.ai ? null : (game.score.you > game.score.ai ? "you" : "ai");
     setTimeout(() => {
+      if (winner === "you") sfx.win();
       banner(winner ? (winner === "you" ? "🏆 你赢了！" : "AI 获胜") : "🤝 平局");
       setStatus(`比赛结束：你 ${game.score.you} : ${game.score.ai} AI。点击「重新开始比赛」再来一局。`);
     }, 1400);
@@ -142,7 +187,10 @@ function canvasPos(event) {
     y: (event.clientY - rect.top) * (canvas.height / rect.height),
   };
 }
+// Pointer events unify mouse and touch; preventDefault stops the page
+// scrolling/pull-refreshing while aiming or sweeping on a phone.
 canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") e.preventDefault();
   mouse = { ...mouse, ...canvasPos(e) };
   if (game.phase === "aim") {
     game.aimAngle = clamp(Math.atan2(mouse.x - SHEET.centerX, SHEET.hackY - mouse.y), -0.42, 0.42);
@@ -153,21 +201,27 @@ canvas.addEventListener("pointermove", (e) => {
   }
 });
 canvas.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") e.preventDefault();
+  audioUnlocked = true; ensureAudio(); // first gesture unlocks WebAudio
+  canvas.setPointerCapture?.(e.pointerId);
   mouse = { ...mouse, ...canvasPos(e), down: true, downY: canvasPos(e).y };
   if (game.phase === "aim") { game.phase = "charging"; game.power = PHYSICS.minPower; }
   else if (game.phase === "sliding") game.sweeping = true;
   else if (game.phase === "endOver") { game.end++; startEnd(); }
 });
-window.addEventListener("pointerup", () => {
+function releasePointer() {
   mouse.down = false;
   if (game.phase === "charging") {
     throwStone("you", game.aimAngle, game.power, game.spin);
-    setStatus("壶已投出！按住鼠标或 S 键扫冰可以让它走得更远。");
+    setStatus("壶已投出！按住鼠标/手指或 S 键扫冰可以让它走得更远。");
   }
   game.sweeping = false;
-});
+}
+window.addEventListener("pointerup", releasePointer);
+window.addEventListener("pointercancel", releasePointer); // touch interrupted
 const keys = {};
 window.addEventListener("keydown", (e) => {
+  audioUnlocked = true;
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === "q") setSpin(-1);
   if (e.key.toLowerCase() === "e") setSpin(1);
@@ -240,7 +294,13 @@ function frame(now) {
     const sweeping = canSweep && game.sweeping;
     if (sweeping) game.sweepEnergy = clamp(game.sweepEnergy + dt * 1.4, 0, 1);
     else game.sweepEnergy = clamp(game.sweepEnergy - dt * 0.8, 0, 1);
+    // Granite clack: a sharp total-speed drop means stones just collided.
+    const speedBefore = game.stones.reduce((sum, s) => sum + Math.hypot(s.vx, s.vy), 0);
     stepPhysics(game.stones, dt, sweeping, game.activeStone);
+    const speedAfter = game.stones.reduce((sum, s) => sum + Math.hypot(s.vx, s.vy), 0);
+    if (speedBefore - speedAfter > 26 && now - (game.lastClackAt || 0) > 160) {
+      game.lastClackAt = now; sfx.clack();
+    }
     if (!anyMoving(game.stones)) finishShot();
   }
   draw(now);
@@ -259,8 +319,9 @@ function draw(now) {
     drawAim(ctx, game.aimAngle, previewPower, game.spin);
     drawStone(ctx, { x: SHEET.centerX, y: SHEET.hackY, team: "you", angle: game.spin * 0.6 }, true);
   }
-  if (game.phase === "sliding" && game.sweeping && game.activeStone?.moving) {
-    drawBroom(ctx, game.activeStone, now);
+  if (game.phase === "sliding" && game.activeStone?.moving) {
+    if (game.sweeping) drawBroom(ctx, game.activeStone, now);
+    drawSpeedBadge(ctx, game.activeStone, game.sweeping && game.activeStone.team === "you");
   }
   // Weight + sweep meters.
   const weightPct = game.phase === "charging"

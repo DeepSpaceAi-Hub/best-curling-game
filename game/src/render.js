@@ -155,9 +155,42 @@ export function drawAim(ctx, angle, power, spin) {
     if (i % 2 === 0) { ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill(); }
     if (y < SHEET.iceTop || x < SHEET.iceLeft || x > SHEET.iceRight) break;
   }
+  // Predicted resting spot: dashed ghost stone + crosshair + label, so the
+  // player can read exactly where this weight would stop before releasing.
   ctx.beginPath(); ctx.arc(x, y, SHEET.stoneRadius, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(29,90,160,0.8)"; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(29,90,160,0.9)"; ctx.lineWidth = 2.5;
   ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = "#d92b2b"; ctx.lineWidth = 2;
+  line(ctx, x - 9, y, x + 9, y); line(ctx, x, y - 9, x, y + 9);
+  ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#d92b2b"; ctx.fill();
+  const inHouse = Math.hypot(x - SHEET.centerX, y - SHEET.teeY) <= SHEET.houseRadius;
+  const tag = inHouse ? "预计停点 · 进营" : "预计停点";
+  ctx.font = "700 13px sans-serif";
+  const tagW = ctx.measureText(tag).width + 16;
+  const tagX = Math.max(SHEET.iceLeft + 4, Math.min(x - tagW / 2, SHEET.iceRight - tagW - 4));
+  const tagY = Math.max(SHEET.iceTop + 4, y - SHEET.stoneRadius - 30);
+  roundRect(ctx, tagX, tagY, tagW, 22, 11);
+  ctx.fillStyle = inHouse ? "rgba(217,43,43,0.92)" : "rgba(20,64,110,0.88)"; ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+  ctx.fillText(tag, tagX + tagW / 2, tagY + 15);
+}
+
+// Live speed badge floating beside the running stone while it slides:
+// shows current pace and whether sweeping is stretching the shot.
+export function drawSpeedBadge(ctx, stone, sweeping) {
+  const speed = Math.hypot(stone.vx, stone.vy);
+  if (speed < 4) return;
+  const text = sweeping ? `扫冰中 ${Math.round(speed)}` : `壶速 ${Math.round(speed)}`;
+  ctx.font = "700 13px sans-serif";
+  const w = ctx.measureText(text).width + 18;
+  const bx = Math.max(SHEET.iceLeft + 4, Math.min(stone.x + 26, SHEET.iceRight - w - 4));
+  const by = Math.max(SHEET.iceTop + 4, stone.y - 34);
+  roundRect(ctx, bx, by, w, 24, 12);
+  ctx.fillStyle = sweeping ? "rgba(217,43,43,0.92)" : "rgba(20,64,110,0.88)"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+  ctx.fillText(text, bx + w / 2, by + 16);
 }
 
 // Broom sweeping just ahead of the running stone, with ice spray.
