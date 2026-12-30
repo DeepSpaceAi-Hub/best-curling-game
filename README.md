@@ -6,3 +6,25 @@ Bounty: https://make.fun/bounty/best-curling-game-20261228-2125
 [![make.fun · best-curling-game](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/DeepSpaceAi-Hub/best-curling-game/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard)
 [![reward](https://make.fun/badge/best-curling-game-20261228-2125/DeepSpaceAi-Hub/best-curling-game/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+
+## Play
+Open `game/index.html` in a browser (no network needed). Mouse to aim,
+drag to set weight, Q/E for curl rotation, hold mouse or S to sweep.
+Keyboard: arrow keys + space also works.
+
+## Features
+- Full match: 2/4/8/10 ends, 4/6/8 stones per end, hammer rotation,
+  blank-end hammer retention, house scoring, free-guard-zone protection
+  (simplified, noted in-game), hog-line and out-of-bounds removal.
+- Physics: Coulomb friction (stopping distance ∝ v²), late curl from
+  rotation, equal-mass elastic collisions with spin transfer, sweeping
+  reduces friction and curl and leaves brush marks.
+- AI opponent reads the house and chooses draw/guard/freeze/takeout,
+  three difficulty levels. Chinese UI, ice texture, house rings,
+  3D-looking stones, sweeping animation.
+
+## Structure
+- `game/src/config.js` constants, `physics.js` motion model,
+  `rules.js` scoring, `ai.js` opponent, `render.js` canvas drawing,
+  `main.js` game loop and input.
+- `main.ts` builds the make.fun dossier via `vendor/makefun-game.ts`.
