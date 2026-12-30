@@ -70,14 +70,19 @@ button:active { transform: translateY(1px); }
   text-shadow: 0 3px 0 #1d4d80, 0 8px 28px rgba(0,0,0,.55); opacity: 0; pointer-events: none;
   transition: opacity .25s, transform .25s; white-space: nowrap;
 }
-#banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+#banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); animation: bannerPop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes bannerPop {
+  0% { transform: translate(-50%,-50%) scale(.55); }
+  60% { transform: translate(-50%,-50%) scale(1.09); }
+  100% { transform: translate(-50%,-50%) scale(1); }
+}
 .meterLabel { font-size: 12.5px; letter-spacing: 1.5px; color: #a8d2f5; margin: 12px 0 6px; display: flex; justify-content: space-between; }
 #weightMeter, #sweepMeter {
   position: relative; height: 18px; border-radius: 9px; overflow: hidden;
   background: linear-gradient(90deg, #173a5c, #1d4d80); border: 1px solid rgba(140,195,245,.4);
 }
-#weightFill { height: 100%; width: 0%; background: linear-gradient(90deg, #37c978, #ffd23f 55%, #ff6b6b); transition: width .03s linear; }
-#sweepFill { height: 100%; width: 0%; background: linear-gradient(90deg, #57b6ff, #bfe6ff); transition: width .1s; }
+#weightFill { height: 100%; width: 0%; background: linear-gradient(90deg, #37c978, #ffd23f 55%, #ff6b6b); transition: width .03s linear; box-shadow: 0 0 12px rgba(255,210,63,.75); }
+#sweepFill { height: 100%; width: 0%; background: linear-gradient(90deg, #57b6ff, #bfe6ff); transition: width .1s; box-shadow: 0 0 12px rgba(87,182,255,.8); }
 .weightMark { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.75); }
 .meterMarks { display: flex; justify-content: space-between; font-size: 11px; color: #8fb4d6; margin-top: 3px; padding: 0 2px; }
 #spinRow { display: flex; gap: 6px; }
