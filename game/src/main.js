@@ -72,7 +72,24 @@ const game = {
 function stonesLeft(team) { return game.stonesPerTeam - game.thrown[team]; }
 function totalThrown() { return game.thrown.you + game.thrown.ai; }
 
+// Ice condition: friction the whole sheet plays at (fast ice = stones run).
+function applyIce() {
+  PHYSICS.friction = Number($("iceSelect").value);
+  PHYSICS.sweptFriction = Math.round(PHYSICS.friction * 0.48);
+}
+$("iceSelect").onchange = applyIce;
+
+// Tournament ladder persisted locally: wins vs each AI level.
+const tourney = JSON.parse(localStorage.getItem("curling-master-tourney") || '{"wins":0,"titles":0}');
+function showTourney() {
+  $("tourney").textContent =
+    `🏆 Career wins: ${tourney.wins} · Titles: ${tourney.titles}. ` +
+    `Beat the AI to climb Amateur → Pro → World Champion.`;
+}
+showTourney();
+
 function newMatch() {
+  applyIce();
   game.totalEnds = Number($("endsSelect").value);
   game.stonesPerTeam = Number($("stonesSelect").value);
   game.end = 1; game.score = { you: 0, ai: 0 }; game.endScores = [];
@@ -139,6 +156,17 @@ function finishShot() {
   else if (removed.some((r) => r.reason === "hog")) setStatus("未过前卫线，这只壶被移出！");
   else if (removed.length) setStatus("壶出界，被移出冰面。");
 
+  // Shot rating: grade the player's delivery by final distance to the tee.
+  if (game.activeStone?.team === "you" && !game.activeStone.removed) {
+    const d = Math.hypot(game.activeStone.x - SHEET.centerX, game.activeStone.y - SHEET.teeY);
+    const grade = d <= SHEET.buttonRadius + 6 ? "🎯 BUTTON! Perfect shot"
+      : d <= 52 ? "⭐⭐⭐ In the 4-foot — excellent"
+      : d <= 102 ? "⭐⭐ Counting stone in the 8-foot"
+      : d <= SHEET.houseRadius ? "⭐ In the house"
+      : game.activeStone.y < SHEET.hogY ? "Guard placed — protects the house"
+      : "Short of the house";
+    $("tactic").textContent = `Shot rating: ${grade} (${Math.round(d)}px from the button).`;
+  }
   if (stonesLeft("you") === 0 && stonesLeft("ai") === 0) return finishEnd();
   game.turn = otherTeam(game.turn);
   if (stonesLeft(game.turn) === 0) game.turn = otherTeam(game.turn);
@@ -171,7 +199,12 @@ function finishEnd() {
     game.phase = "matchOver";
     const winner = game.score.you === game.score.ai ? null : (game.score.you > game.score.ai ? "you" : "ai");
     setTimeout(() => {
-      if (winner === "you") sfx.win();
+      if (winner === "you") {
+        sfx.win(); tourney.wins++;
+        if (Number($("diffSelect").value) >= 1.5) tourney.titles++;
+        localStorage.setItem("curling-master-tourney", JSON.stringify(tourney));
+        showTourney();
+      }
       banner(winner ? (winner === "you" ? "🏆 你赢了！" : "AI 获胜") : "🤝 平局");
       setStatus(`比赛结束：你 ${game.score.you} : ${game.score.ai} AI。点击「重新开始比赛」再来一局。`);
     }, 1400);
@@ -308,7 +341,7 @@ function frame(now) {
 }
 
 function draw(now) {
-  drawSheet(ctx);
+  drawSheet(ctx, now);
   drawTrails(ctx, game.stones);
   const shot = currentShot(game.stones);
   for (const s of game.stones) if (!s.removed) drawStone(ctx, s, shot.closest === s);
@@ -369,6 +402,13 @@ function loadDemo(scene) {
     game.phase = "endOver";
     banner("第 3 局：你 得 2 分");
     setStatus("第 3 局：你 得 2 分，点击冰面进入下一局");
+  }
+  if (scene === 4) {           // championship final, last end, hammer in hand
+    game.end = 4; game.score = { you: 5, ai: 5 };
+    game.endScores.push({ you: 2, ai: 0, hammer: "you" });
+    game.phase = "aim"; game.turn = "you"; game.aimAngle = -0.04; game.spin = 1; setSpin(1);
+    banner("🏆 FINAL END · 决胜局");
+    setStatus("Championship final: tied 5–5, you hold the hammer 🔨");
   }
   refreshPanels();
 }
