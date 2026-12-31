@@ -20,8 +20,15 @@ Keyboard: arrow keys + space also works.
   rotation, equal-mass elastic collisions with spin transfer, sweeping
   reduces friction and curl and leaves brush marks.
 - AI opponent reads the house and chooses draw/guard/freeze/takeout,
-  three difficulty levels. Chinese UI, ice texture, house rings,
-  3D-looking stones, sweeping animation.
+  three difficulty levels.
+- Championship presentation: arena crowd boards, floodlit pebbled ice,
+  glossy house rings with 12/8/4 FT labels, granite stones with team
+  handles, two animated sweepers with ice spray and shining brush trails,
+  predicted-stop crosshair, live speed badge.
+- Ice conditions (Fast / Championship / Heavy change sheet friction),
+  per-shot rating (button / 4-foot / counting stone), and a persistent
+  tournament ladder (career wins and titles saved locally).
+- Bilingual English-first UI.
 
 ## Structure
 - `game/src/config.js` constants, `physics.js` motion model,
