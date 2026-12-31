@@ -9,58 +9,63 @@
 <body>
 <div id="app">
   <header id="topbar">
-    <div id="title">🥌 冰壶大师 <span>CURLING MASTER</span></div>
+    <div id="title">🥌 CURLING MASTER <span>冰壶大师 · CHAMPIONSHIP EDITION</span></div>
     <div id="matchInfo">
-      <div class="infoBox"><label>局 END</label><strong id="endLabel">1 / 4</strong></div>
-      <div class="infoBox"><label>后手 HAMMER</label><strong id="hammerLabel">你 🔨</strong></div>
-      <div class="infoBox scoreYou"><label>你 YOU</label><strong id="scoreYou">0</strong></div>
-      <div class="infoBox scoreAi"><label>对手 AI</label><strong id="scoreAi">0</strong></div>
+      <div class="infoBox"><label>END 局</label><strong id="endLabel">1 / 4</strong></div>
+      <div class="infoBox"><label>HAMMER 后手</label><strong id="hammerLabel">你 🔨</strong></div>
+      <div class="infoBox scoreYou"><label>YOU 你</label><strong id="scoreYou">0</strong></div>
+      <div class="infoBox scoreAi"><label>AI 对手</label><strong id="scoreAi">0</strong></div>
     </div>
   </header>
   <main id="stage">
     <aside id="leftPanel" class="panel">
-      <h2>比分板 SCOREBOARD</h2>
+      <h2>SCOREBOARD 比分板</h2>
       <table id="scoreTable"></table>
-      <h2>本局剩余壶</h2>
+      <h2>STONES LEFT 本局剩余壶</h2>
       <div class="stoneRow"><span class="dot you"></span><div id="stonesYou" class="dots"></div></div>
       <div class="stoneRow"><span class="dot ai"></span><div id="stonesAi" class="dots"></div></div>
-      <h2>当前形势</h2>
+      <h2>SHOT SITUATION 当前形势</h2>
       <p id="situation">新的一局，你先手投壶。</p>
-      <h2>比赛设置</h2>
-      <label class="setRow">局数
+      <h2>MATCH SETUP 比赛设置</h2>
+      <label class="setRow">Ends
         <select id="endsSelect"><option>2</option><option selected>4</option><option>8</option><option>10</option></select>
       </label>
-      <label class="setRow">每局壶数
+      <label class="setRow">Stones/end
         <select id="stonesSelect"><option>4</option><option>6</option><option selected>8</option></select>
       </label>
-      <label class="setRow">AI 难度
-        <select id="diffSelect"><option value="0.7">业余</option><option value="1" selected>职业</option><option value="1.5">世界冠军</option></select>
+      <label class="setRow">AI level
+        <select id="diffSelect"><option value="0.7">Amateur 业余</option><option value="1" selected>Pro 职业</option><option value="1.5">World Champ 世界冠军</option></select>
       </label>
-      <button id="newMatchBtn">重新开始比赛</button>
+      <label class="setRow">Ice
+        <select id="iceSelect"><option value="48">Fast 快冰</option><option value="62" selected>Championship 锦标赛冰</option><option value="80">Heavy 慢冰</option></select>
+      </label>
+      <button id="newMatchBtn">▶ NEW MATCH 重新开始比赛</button>
+      <h2>TOURNAMENT 锦标赛</h2>
+      <p id="tourney">Beat the AI to climb: Amateur → Pro → World Champion. Wins are saved on this device.</p>
     </aside>
     <section id="rinkWrap">
       <canvas id="rink" width="760" height="820"></canvas>
       <div id="banner"></div>
     </section>
     <aside id="rightPanel" class="panel">
-      <h2>投壶控制</h2>
-      <p class="hint">移动鼠标瞄准方向，按住鼠标向下拉蓄力，松开投壶；红色十字是预计停点。手机上手指拖动同样操作。也可以用方向键微调、空格蓄力。</p>
-      <div class="meterLabel">力度 WEIGHT <span id="weightText">—</span></div>
+      <h2>DELIVERY 投壶控制</h2>
+      <p class="hint">Aim with the mouse, drag back to charge weight, release to deliver. The red crosshair is the predicted stop. Touch drag works too; arrow keys + space on keyboard.</p>
+      <div class="meterLabel">WEIGHT 力度 <span id="weightText">—</span></div>
       <div id="weightMeter"><div id="weightFill"></div><div class="weightMark" style="left:46%"></div><div class="weightMark" style="left:72%"></div></div>
-      <div class="meterMarks"><span>守卫</span><span>进营</span><span>击打</span></div>
-      <div class="meterLabel">旋转 CURL</div>
+      <div class="meterMarks"><span>GUARD 守卫</span><span>DRAW 进营</span><span>TAKEOUT 击打</span></div>
+      <div class="meterLabel">CURL 旋转</div>
       <div id="spinRow">
-        <button id="spinLeft">↩ 左旋 Q</button>
-        <button id="spinNone" class="active">直行</button>
-        <button id="spinRight">右旋 E ↪</button>
+        <button id="spinLeft">↩ LEFT Q</button>
+        <button id="spinNone" class="active">STRAIGHT</button>
+        <button id="spinRight">RIGHT E ↪</button>
       </div>
-      <div class="meterLabel">扫冰 SWEEP</div>
-      <p class="hint">壶滑行时按住鼠标或 S 键扫冰：减小摩擦、壶走得更远更直，冰面会留下刷痕。</p>
+      <div class="meterLabel">SWEEP 扫冰</div>
+      <p class="hint">Hold mouse / touch / S while your stone runs: two sweepers polish the ice, the stone runs farther and straighter, leaving a shining brush trail.</p>
       <div id="sweepMeter"><div id="sweepFill"></div></div>
-      <h2>战术提示</h2>
+      <h2>TACTICS 战术提示</h2>
       <p id="tactic">后手（锤子局）最后一壶是最大优势。先放守卫壶保护大本营，再伺机击打对方得分壶。</p>
-      <h2>规则简述</h2>
-      <p class="hint">双方轮流投壶，全部投完后，大本营内离圆心最近的一方得分，每只比对方最近壶更近的壶得 1 分。自由防守区内对方守卫壶在第 6 只壶前受保护（简化规则）。未过前卫线或出界的壶移出。</p>
+      <h2>RULES 规则简述</h2>
+      <p class="hint">Alternate deliveries; only the team closest to the button scores, 1 point per stone beating the opponent's best. Free-guard-zone guards are protected until the 6th stone (simplified). Stones short of the hog line or out of bounds are removed.</p>
     </aside>
   </main>
   <footer id="statusBar">准备投壶</footer>

@@ -2,12 +2,12 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: radial-gradient(1200px 700px at 50% -10%, #1d3a5f 0%, #0b1626 55%, #060d18 100%);
+  background: radial-gradient(1300px 760px at 50% -12%, #2a5285 0%, #10233f 52%, #060d18 100%);
   color: #e8f1fb; min-height: 100vh; overflow-x: hidden;
 }
 #app { max-width: 1440px; margin: 0 auto; padding: 10px 14px 6px; }
 #topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 4px 2px 10px; }
-#title { font-size: 30px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 2px 14px rgba(80,170,255,.45); }
+#title { font-size: 32px; color:#ffd23f; font-weight: 800; letter-spacing: 2px; text-shadow: 0 2px 14px rgba(80,170,255,.45); }
 #title span { font-size: 14px; letter-spacing: 5px; color: #8fc3f2; vertical-align: middle; }
 #matchInfo { display: flex; gap: 10px; }
 .infoBox {
@@ -27,7 +27,7 @@ body {
   border: 1px solid rgba(140,195,245,.28); border-radius: 16px;
   box-shadow: 0 8px 28px rgba(0,0,0,.4);
 }
-.panel h2 { font-size: 14px; letter-spacing: 2px; color: #a8d2f5; margin: 14px 0 8px; }
+.panel h2 { font-size: 14px; letter-spacing: 2px; color: #ffd23f; border-bottom:1px solid rgba(255,210,63,.35); padding-bottom:4px; margin: 14px 0 8px; }
 .panel h2:first-child { margin-top: 0; }
 .panel p { font-size: 13px; line-height: 1.65; color: #d5e7f7; }
 .hint { color: #a9c4de !important; font-size: 12.5px !important; }
